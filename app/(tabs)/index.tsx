@@ -122,12 +122,19 @@ export default function HomeScreen() {
   });
 
   const renderItem = ({ item }: { item: ClothingItem }) => (
-    <TouchableOpacity style={styles.itemBox}>
+    <TouchableOpacity
+      style={[
+        styles.itemBox,
+        !item.label && { justifyContent: 'center' }, // Center vertically if no label
+      ]}
+    >
       <Image
         source={typeof item.image === 'string' ? { uri: item.image } : item.image}
         style={styles.image}
       />
-      <Text style={styles.label}>{item.label}</Text>
+      {item.label ? (
+        <Text style={styles.label}>{item.label}</Text>
+      ) : null}
     </TouchableOpacity>
   );
 
@@ -203,7 +210,7 @@ export default function HomeScreen() {
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         numColumns={2}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: 100 }]}
       />
 
       {/* Search Modal */}
@@ -290,18 +297,21 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, marginTop: 40 },
   title: { fontSize: 28, fontWeight: 'bold' },
   headerButtons: { flexDirection: 'row', alignItems: 'center' },
-  categoryBar: { flexGrow: 0, marginBottom: 16 },
+  categoryBar: { minHeight: 30,  flexGrow: 0, marginBottom: 16 },
   categoryButton: { backgroundColor: '#eee', paddingVertical: 6, paddingHorizontal: 14, borderRadius: 16, marginRight: 8 },
   activeCategoryButton: { backgroundColor: '#222' },
   categoryText: { fontSize: 14, fontWeight: '500' },
   activeCategoryText: { color: 'white' },
   list: { gap: 16 },
-  itemBox: { width: '47%', margin: 8, alignItems: 'center', backgroundColor: '#f2f2f2', padding: 10, borderRadius: 10 },
-  image: { width: 100, height: 120, resizeMode: 'contain' },
+  
+  itemBox: { minHeight: 162, width: '47%', marginLeft: 8, marginRight: 8, alignItems: 'center', backgroundColor: '#f2f2f2', padding: 10, borderRadius: 10 },
+  image: { width: 100, height: 120, resizeMode: 'cover' },
   label: { marginTop: 8, fontSize: 14 },
+
   modalOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' },
   modalBox: { backgroundColor: 'white', padding: 20, borderRadius: 10, width: '90%' },
   modalTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 12 },
+  
   input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 8, marginTop: 4 },
   optionChip: { backgroundColor: '#eee', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 16, marginRight: 8, marginTop: 6 },
   optionText: { fontSize: 13 },
