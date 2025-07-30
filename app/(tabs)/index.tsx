@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -14,10 +15,9 @@ import {
 import { ClothingItem } from '../../types/ClothingItem';
 import { categories, colorOptions, occasionOptions, seasonOptions } from '../../types/LabelOptions';
 
-// import imageStorage function
-import { getStoredImageUris } from '../../utils/imageStorage';
+// Import closet storage functions
+import { clearCloset, getClothingItems } from '../../utils/closetStorage';
 
-// Dummy closet for testing
 const dummyCloset: ClothingItem[] = [
   {
     id: '1',
@@ -62,32 +62,25 @@ export default function HomeScreen() {
   const [searchVisible, setSearchVisible] = useState(false);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
 
-  const [closetItems, setClosetItems] = useState<ClothingItem[]>([]); // now the master list
+  const [closetItems, setClosetItems] = useState<ClothingItem[]>([]);
 
   type FilterKey = 'color' | 'season' | 'material' | 'brand' | 'occasion' | 'tags';
 
-  // Pull stored images from AsyncStorage
-  useEffect(() => {
-    const loadCloset = async () => {
-      try {
-        const storedUris = await getStoredImageUris();
-
-        // Map URIs to ClothingItem objects
-        const storedItems: ClothingItem[] = storedUris.map((uri, idx) => ({
-          id: `stored-${idx}`,
-          label: `Saved Item ${idx + 1}`,
-          image: { uri },
-          category: 'Uncategorized',
-        }));
-
-        setClosetItems([...dummyCloset, ...storedItems]);
-      } catch (err) {
-        console.error('Error loading stored closet items:', err);
-      }
-    };
-
-    loadCloset();
-  }, []);
+  // Load items from AsyncStorage every time screen is focused
+  useFocusEffect(
+    useCallback(() => {
+      const loadCloset = async () => {
+        try {
+          const savedItems = await getClothingItems();
+          console.log('Loaded from storage:', savedItems);
+          setClosetItems([...dummyCloset, ...(savedItems || [])]);
+        } catch (err) {
+          console.error('Error loading closet:', err);
+        }
+      };
+      loadCloset();
+    }, [])
+  );
 
   const uniqueFromCloset = (key: FilterKey): string[] => {
     const values = closetItems
@@ -102,8 +95,7 @@ export default function HomeScreen() {
   const tagOptions = uniqueFromCloset('tags');
 
   const filteredCloset = closetItems.filter((item) => {
-    const categoryMatch =
-      selectedCategory === 'All' || item.category === selectedCategory;
+    const categoryMatch = selectedCategory === 'All' || item.category === selectedCategory;
 
     const matchesFields = Object.entries(filters).every(([key, value]) => {
       if (!value || value.trim() === '') return true;
@@ -131,7 +123,10 @@ export default function HomeScreen() {
 
   const renderItem = ({ item }: { item: ClothingItem }) => (
     <TouchableOpacity style={styles.itemBox}>
-      <Image source={item.image} style={styles.image} />
+      <Image
+        source={typeof item.image === 'string' ? { uri: item.image } : item.image}
+        style={styles.image}
+      />
       <Text style={styles.label}>{item.label}</Text>
     </TouchableOpacity>
   );
@@ -170,6 +165,11 @@ export default function HomeScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>My Closet</Text>
         <View style={styles.headerButtons}>
+          {/* Testing clear button */}
+          <TouchableOpacity onPress={clearCloset} style={{ marginLeft: 10 }}>
+            <Ionicons name="trash" size={24} color="red" />
+          </TouchableOpacity>
+
           <TouchableOpacity onPress={() => { setFilters({}); setSearchTerm(''); }} style={{ marginRight: 10 }}>
             <Ionicons name="close-circle" size={24} color="black" />
           </TouchableOpacity>
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   categoryText: { fontSize: 14, fontWeight: '500' },
   activeCategoryText: { color: 'white' },
   list: { gap: 16 },
-  itemBox: { width: '47%', margin: 8, marginBottom: 0, marginTop: 0, alignItems: 'center', backgroundColor: '#f2f2f2', padding: 10, borderRadius: 10 },
+  itemBox: { width: '47%', margin: 8, alignItems: 'center', backgroundColor: '#f2f2f2', padding: 10, borderRadius: 10 },
   image: { width: 100, height: 120, resizeMode: 'contain' },
   label: { marginTop: 8, fontSize: 14 },
   modalOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' },

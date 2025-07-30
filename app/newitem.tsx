@@ -11,10 +11,16 @@ import {
   TextInput,
   TouchableOpacity
 } from 'react-native';
-// import label options
+
+// label options
 import { categories, colorOptions, occasionOptions, seasonOptions } from '../types/LabelOptions';
-// import imageStorage functions 
-import { saveImageAsync, storeImageUri } from '../utils/imageStorage';
+
+// image storage
+import { saveImageAsync } from '../utils/imageStorage';
+
+// clothing item storage
+import { ClothingItem } from '../types/ClothingItem';
+import { saveClothingItem } from '../utils/closetStorage';
 
 const AddItemScreen = () => {
   const router = useRouter();
@@ -29,21 +35,58 @@ const AddItemScreen = () => {
   const [occasion, setOccasion] = useState('');
   const [tags, setTags] = useState('');
 
-
-  // HANDLE IMAGE PICKING
+  // pick image
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      // !!!!!! @JENNA TODO: UPDATE LATER - MEDIA TYPE OPTIONS DEPRACATED!!!!!!
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       quality: 1,
     });
 
     if (!result.canceled) {
       setImageUri(result.assets[0].uri);
-
     }
   };
 
+  // save clothing item
+  const handleSave = async () => {
+    try {
+      if (!imageUri) {
+        alert('Please select an image.');
+        return;
+      }
+
+      if (!category) {
+        alert('Please select a category.');
+        return;
+      }
+
+      // Save the image permanently
+      const savedUri = await saveImageAsync(imageUri);
+
+      // Create clothing item object
+      const newItem: ClothingItem = {
+        id: Date.now().toString(),
+        label,
+        image: savedUri,
+        category,
+        color: color || undefined,
+        season: season || undefined,
+        material: material || undefined,
+        brand: brand || undefined,
+        occasion: occasion || undefined,
+        tags: tags ? tags.split(',').map(t => t.trim()) : [],
+      };
+
+      // Save to AsyncStorage
+      await saveClothingItem(newItem);
+
+      // Go back to closet
+      router.replace('/');
+    } catch (error) {
+      console.error('Error saving item:', error);
+      alert('Failed to save item.');
+    }
+  };
 
   return (
     <>
@@ -51,14 +94,11 @@ const AddItemScreen = () => {
         options={{
           title: 'Add Clothing Item',
           headerBackTitle: 'Back',
-          animation: 'slide_from_left', // This will make the screen slide in from the left
+          animation: 'slide_from_left',
         }}
       />
 
-
       <ScrollView contentContainerStyle={styles.container}>
-        {/* <Text style={styles.header}>Add Clothing Item</Text> */}
-
         <TouchableOpacity onPress={pickImage} style={styles.imagePicker}>
           {imageUri ? (
             <Image source={{ uri: imageUri }} style={styles.image} />
@@ -69,7 +109,7 @@ const AddItemScreen = () => {
 
         <TextInput style={styles.input} placeholder="Title" value={label} onChangeText={setLabel} />
 
-        {/* CHANGE CATEGORY */}
+        {/* Category */}
         <Text style={styles.sectionLabel}>Category</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scrollRow}>
           {categories.map((c) => (
@@ -83,7 +123,7 @@ const AddItemScreen = () => {
           ))}
         </ScrollView>
 
-        {/* CHANGE COLOR */}
+        {/* Color */}
         <Text style={styles.sectionLabel}>Color</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scrollRow}>
           {colorOptions.map((c) => (
@@ -97,7 +137,7 @@ const AddItemScreen = () => {
           ))}
         </ScrollView>
 
-        {/* CHANGE SEASON */}
+        {/* Season */}
         <Text style={styles.sectionLabel}>Season</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scrollRow}>
           {seasonOptions.map((c) => (
@@ -111,7 +151,7 @@ const AddItemScreen = () => {
           ))}
         </ScrollView>
 
-        {/* CHANGE OCCASION */}
+        {/* Occasion */}
         <Text style={styles.sectionLabel}>Occasion</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scrollRow}>
           {occasionOptions.map((c) => (
@@ -129,35 +169,7 @@ const AddItemScreen = () => {
         <TextInput style={styles.input} placeholder="Brand" value={brand} onChangeText={setBrand} />
         <TextInput style={styles.input} placeholder="Tags (comma separated)" value={tags} onChangeText={setTags} />
 
-
-        {/* SAVE BUTTON */}
-        {/* NEW CHANGE: SAVE IMAGE TO FILE SYSTEM AND URI TO ASYNC STORAGE */}
-        <Button
-          title="Save Item"
-          onPress={async () => {
-            try {
-              if (!imageUri) {
-                alert('Please select an image.');
-                return;
-              }
-
-              // Save image file to persistent storage
-              const savedUri = await saveImageAsync(imageUri);
-
-              // Store permanent URI in AsyncStorage (for now just URI, later with metadata)
-              await storeImageUri(savedUri);
-
-              // You can also store metadata here:
-              // await storeItem({ uri: savedUri, label, category, color, season, material, brand, occasion, tags });
-
-              // Navigate back to closet
-              router.replace('/');
-            } catch (error) {
-              console.error('Error saving item:', error);
-              alert('Failed to save item.');
-            }
-          }}
-        />
+        <Button title="Save Item" onPress={handleSave} />
       </ScrollView>
     </>
   );
@@ -165,17 +177,10 @@ const AddItemScreen = () => {
 
 export default AddItemScreen;
 
-// STYLING
-
 const styles = StyleSheet.create({
   container: {
     padding: 20,
     alignItems: 'center',
-  },
-  header: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 15,
   },
   imagePicker: {
     width: 200,
@@ -233,5 +238,3 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
 });
-
-

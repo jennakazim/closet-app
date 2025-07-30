@@ -12,7 +12,7 @@ export async function saveImageAsync(localUri: string): Promise<string> {
     await FileSystem.copyAsync({ from: localUri, to: newPath });
     return newPath;
   } catch (error) {
-    console.error('Error saving image:', error);
+    console.error('❌ Error saving image:', error);
     throw error;
   }
 }
@@ -24,7 +24,7 @@ export async function storeImageUri(uri: string) {
     storedUris.push(uri);
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(storedUris));
   } catch (error) {
-    console.error('Error storing image URI:', error);
+    console.error('❌ Error storing image URI:', error);
   }
 }
 
@@ -34,7 +34,7 @@ export async function getStoredImageUris(): Promise<string[]> {
     const data = await AsyncStorage.getItem(STORAGE_KEY);
     return data ? JSON.parse(data) : [];
   } catch (error) {
-    console.error('Error fetching image URIs:', error);
+    console.error('❌ Error fetching image URIs:', error);
     return [];
   }
 }
@@ -47,6 +47,6 @@ export async function deleteImage(uri: string) {
     const filtered = uris.filter((item) => item !== uri);
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
   } catch (error) {
-    console.error('Error deleting image:', error);
+    console.error('❌ Error deleting image:', error);
   }
 }
