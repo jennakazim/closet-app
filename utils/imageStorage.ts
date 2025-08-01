@@ -2,15 +2,27 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
 
+
 const STORAGE_KEY = 'clothing_image_uris';
 
 // Save image to file system & return new URI
-export async function saveImageAsync(localUri: string): Promise<string> {
+import { nanoid } from 'nanoid/non-secure';
+
+export async function saveImageAsync(uri: string): Promise<string> {
   try {
-    const filename = localUri.split('/').pop();
-    const newPath = `${FileSystem.documentDirectory}${filename}`;
-    await FileSystem.copyAsync({ from: localUri, to: newPath });
-    return newPath;
+    if (uri.startsWith(FileSystem.documentDirectory || '')) {
+      return uri;
+    }
+
+    const fileName = `${nanoid()}.jpg`;
+    const destPath = FileSystem.documentDirectory + fileName;
+
+    await FileSystem.copyAsync({
+      from: uri,
+      to: destPath,
+    });
+
+    return destPath;
   } catch (error) {
     console.error('❌ Error saving image:', error);
     throw error;
@@ -50,3 +62,4 @@ export async function deleteImage(uri: string) {
     console.error('❌ Error deleting image:', error);
   }
 }
+

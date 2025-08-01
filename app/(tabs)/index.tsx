@@ -15,6 +15,9 @@ import {
 import { ClothingItem } from '../../types/ClothingItem';
 import { categories, colorOptions, occasionOptions, seasonOptions } from '../../types/LabelOptions';
 
+import { useRouter } from 'expo-router';
+const router = useRouter();
+
 // Import closet storage functions
 import { clearCloset, getClothingItems } from '../../utils/closetStorage';
 
@@ -122,7 +125,8 @@ export default function HomeScreen() {
   });
 
   const renderItem = ({ item }: { item: ClothingItem }) => (
-    <TouchableOpacity
+    <TouchableOpacity 
+      onPress={() => router.push({ pathname: '/itemdetails', params: { id: item.id } })}
       style={[
         styles.itemBox,
         !item.label && { justifyContent: 'center' }, // Center vertically if no label
@@ -206,7 +210,11 @@ export default function HomeScreen() {
 
       {/* Closet Items */}
       <FlatList
-        data={filteredCloset}
+        // REGULAR ORDER
+        // data={filteredCloset}
+
+        // REVERSED ORDER (MOST RECENT FIRST)
+        data={[...filteredCloset].reverse()}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         numColumns={2}

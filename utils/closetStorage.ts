@@ -1,10 +1,9 @@
-// Different from imageStorage
-// we want to store actual clothing item metadata
-// in AsyncStorage, not just image URIs
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ClothingItem } from '../types/ClothingItem';
 
 const CLOSET_KEY = 'closet_items';
+
+
 
 export const saveClothingItem = async (item: ClothingItem) => {
   try {
@@ -28,6 +27,19 @@ export const getClothingItems = async (): Promise<ClothingItem[]> => {
     console.error('❌ Error loading clothing items', error);
     return [];
   }
+};
+
+export const updateClothingItem = async (updatedItem: ClothingItem) => {
+  const items = await getClothingItems();
+  const newItems = items.map(i => i.id === updatedItem.id ? updatedItem : i);
+  await AsyncStorage.setItem(CLOSET_KEY, JSON.stringify(newItems));
+};
+
+
+export const deleteClothingItem = async (id: string) => {
+  const items = await getClothingItems();
+  const newItems = items.filter(i => i.id !== id);
+  await AsyncStorage.setItem(CLOSET_KEY, JSON.stringify(newItems));
 };
 
 export const clearCloset = async () => {
