@@ -22,9 +22,23 @@ import { saveImageAsync } from '../utils/imageStorage';
 import { ClothingItem } from '../types/ClothingItem';
 import { saveClothingItem } from '../utils/closetStorage';
 
+// remove background utility
+import { removeBackgroundAsync } from '@/utils/removeBackground';
+
+// for load screen
+import { ActivityIndicator, /* ...rest */ } from 'react-native';
+
+
+
 const AddItemScreen = () => {
   const router = useRouter();
 
+
+  // for removing background
+  const [originalUri, setOriginalUri] = useState<string | null>(null); // optional
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  // clothing meta data
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [label, setLabel] = useState('');
   const [category, setCategory] = useState('');
@@ -37,13 +51,29 @@ const AddItemScreen = () => {
 
   // pick image
   const pickImage = async () => {
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       quality: 1,
     });
 
-    if (!result.canceled) {
-      setImageUri(result.assets[0].uri);
+    // REMOVE BACKGROUND STUFF UPON SELECTION
+    // removeBackgroundAsync();
+    if (result.canceled) return;
+
+    // remove background
+    const picked = result.assets[0].uri;
+    setIsProcessing(true);
+    try {
+      // Immediately remove background after selection
+      const processedUri = await removeBackgroundAsync(picked);
+      setOriginalUri(picked);          // optional: keep original
+      setImageUri(processedUri ?? picked); // fallback to original if processing failed/returned null
+    } catch (e) {
+      console.error('BG removal failed:', e);
+      setImageUri(picked); // show original on failure
+    } finally {
+      setIsProcessing(false);
     }
   };
 
@@ -57,6 +87,12 @@ const AddItemScreen = () => {
 
       if (!category) {
         alert('Please select a category.');
+        return;
+      }
+
+      // make sure background removal is done
+      if (isProcessing) {
+        alert('Please wait for background removal to finish.');
         return;
       }
 
@@ -99,8 +135,19 @@ const AddItemScreen = () => {
       />
 
       <ScrollView contentContainerStyle={styles.container}>
-        <TouchableOpacity onPress={pickImage} style={styles.imagePicker}>
+        {/* <TouchableOpacity onPress={pickImage} style={styles.imagePicker}>
           {imageUri ? (
+            <Image source={{ uri: imageUri }} style={styles.image} />
+          ) : (
+            <Text style={styles.imagePlaceholder}>Tap to pick an image</Text>
+          )}
+        </TouchableOpacity> */}
+
+
+        <TouchableOpacity onPress={pickImage} style={styles.imagePicker} disabled={isProcessing}>
+          {isProcessing ? (
+            <ActivityIndicator size="large" />
+          ) : imageUri ? (
             <Image source={{ uri: imageUri }} style={styles.image} />
           ) : (
             <Text style={styles.imagePlaceholder}>Tap to pick an image</Text>
@@ -169,7 +216,9 @@ const AddItemScreen = () => {
         <TextInput style={styles.input} placeholder="Brand" value={brand} onChangeText={setBrand} />
         <TextInput style={styles.input} placeholder="Tags (comma separated)" value={tags} onChangeText={setTags} />
 
-        <Button title="Save Item" onPress={handleSave} />
+        {/* <Button title="Save Item" onPress={handleSave} /> */}
+        <Button title={isProcessing ? "Processing..." : "Save Item"} onPress={handleSave} disabled={isProcessing} />
+
       </ScrollView>
     </>
   );
@@ -183,8 +232,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   imagePicker: {
-    width: 200,
-    height: 240,
+    width: 250,
+    height: 250,
     backgroundColor: '#eee',
     borderRadius: 10,
     marginBottom: 15,
@@ -195,10 +244,11 @@ const styles = StyleSheet.create({
     color: '#888',
   },
   image: {
-    width: 200,
-    height: 240,
+    width: 250,
+    height: 250,
     borderRadius: 10,
     margin: 8,
+    resizeMode: 'contain'
   },
   input: {
     width: '100%',

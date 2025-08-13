@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   list: { gap: 16 },
   
   itemBox: { minHeight: 162, width: '47%', marginLeft: 8, marginRight: 8, alignItems: 'center', backgroundColor: '#f2f2f2', padding: 10, borderRadius: 10 },
-  image: { width: 100, height: 120, resizeMode: 'cover' },
+  image: { width: 130, height: 130, resizeMode: 'contain' },
   label: { marginTop: 8, fontSize: 14 },
 
   modalOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' },

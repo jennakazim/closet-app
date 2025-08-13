@@ -2,7 +2,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as FileSystem from 'expo-file-system';
 
-
 const STORAGE_KEY = 'clothing_image_uris';
 
 // Save image to file system & return new URI

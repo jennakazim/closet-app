@@ -3,8 +3,6 @@ import { ClothingItem } from '../types/ClothingItem';
 
 const CLOSET_KEY = 'closet_items';
 
-
-
 export const saveClothingItem = async (item: ClothingItem) => {
   try {
     const storedData = await AsyncStorage.getItem(CLOSET_KEY);

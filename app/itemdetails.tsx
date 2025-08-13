@@ -3,15 +3,15 @@ import * as ImagePicker from 'expo-image-picker';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
-    Alert,
-    Button,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  Alert,
+  Button,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
 import { ClothingItem } from '../types/ClothingItem';
@@ -205,8 +205,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   imagePicker: {
-    width: 200,
-    height: 240,
+    width: 250,
+    height: 250,
     backgroundColor: '#eee',
     borderRadius: 10,
     marginBottom: 15,
@@ -217,10 +217,11 @@ const styles = StyleSheet.create({
     color: '#888',
   },
   image: {
-    width: 200,
-    height: 240,
+    width: 250,
+    height: 250,
     borderRadius: 10,
     margin: 8,
+    resizeMode: 'contain'
   },
   input: {
     width: '100%',
